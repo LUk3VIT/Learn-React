@@ -29,10 +29,10 @@ type Horario = {
 }
 
 const HORARIOS: Horario[] = [
-  { id: 1, inicio: '11:30', fim: '11:45', colaboradores: ['Ana', 'Bruno', 'Carla'] },
+  { id: 1, inicio: '11:30', fim: '11:45', colaboradores: ['Ana', 'Bruno', 'Carla', 'Dhiego'] },
   { id: 2, inicio: '11:45', fim: '12:00', colaboradores: ['Davi', 'Eva', 'Fábio', 'Gil'] },
-  { id: 3, inicio: '12:00', fim: '12:15', colaboradores: [] },
-  { id: 4, inicio: '12:15', fim: '12:30', colaboradores: ['Lucas'] },
+  { id: 3, inicio: '12:00', fim: '12:15', colaboradores: ['Ana', 'Bruno', 'Carla', 'Dhiego'] },
+  { id: 4, inicio: '12:15', fim: '12:30', colaboradores: ['Davi', 'Eva', 'Fábio', 'Gil'] },
 ]
 
 const LIMITE = 4
@@ -83,12 +83,24 @@ function BlocoHorario({ horario, meuNome }: { horario: Horario; meuNome: string 
 
 export function Aula06() {
   const [soComVaga, setSoComVaga] = useState(false)
+  const [busca, setBusca] = useState('')
   const meuNome = 'Lucas'
 
+  const termo = busca.trim().toLowerCase()
+  let visiveis = HORARIOS
+
   // Dado DERIVADO: calculado a partir de outros, sem precisar de estado próprio
-  const visiveis = soComVaga
-    ? HORARIOS.filter((h) => h.colaboradores.length < LIMITE)
-    : HORARIOS
+
+  if (soComVaga) {
+    visiveis = visiveis.filter((h) => h.colaboradores.length < LIMITE)
+  }
+  // Se houver busca, filtra de novo (mesmo se soComVaga for falso)
+    
+  if (termo !== "") {
+    visiveis = visiveis.filter((h) =>
+      h.colaboradores.some((c) => c.toLowerCase().includes(termo))
+    )
+  }
 
   return (
     <section>
@@ -97,6 +109,23 @@ export function Aula06() {
       <label>
         <input type="checkbox" checked={soComVaga} onChange={(e) => setSoComVaga(e.target.checked)} />{' '}
         Mostrar só horários com vaga
+      </label>
+
+      <label>
+        <p>Meu Nome: 
+          <input 
+            type="text"
+            placeholder="Nome do colaborador"
+            value={busca}
+            onChange={(e) => setBusca(
+              e.target.value 
+            )}>
+          </input>
+        </p>
+      </label>
+
+      <label>
+        <p>Total de pessoas marcadas: {HORARIOS.reduce((total, h) => total + h.colaboradores.length, 0)}</p>
       </label>
 
       <ul className="lista">
